@@ -1,7 +1,10 @@
 from fastapi import FastAPI
 
+from majlis.logging import configure_logging
+
 
 def create_app() -> FastAPI:
+    configure_logging()
     app = FastAPI(title="majlis", version="0.0.1")
 
     @app.get("/health")
