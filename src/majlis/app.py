@@ -1,11 +1,13 @@
 from fastapi import FastAPI
 
+from majlis.jobs import router as jobs_router
 from majlis.logging import configure_logging
 
 
 def create_app() -> FastAPI:
     configure_logging()
     app = FastAPI(title="majlis", version="0.0.1")
+    app.include_router(jobs_router)
 
     @app.get("/health")
     async def health() -> dict[str, str]:
