@@ -4,6 +4,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
 
+from majlis.repo import insert_job
 from majlis.storage import new_job_id, upload_path
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
@@ -24,4 +25,5 @@ async def create_job(file: UploadFile = File(...)) -> dict[str, str]:
     with dest.open("wb") as f:
         while chunk := await file.read(1024 * 1024):
             f.write(chunk)
-    return {"id": job_id, "filename": dest.name}
+    insert_job(job_id, dest.name)
+    return {"id": job_id, "filename": dest.name, "status": "queued"}
