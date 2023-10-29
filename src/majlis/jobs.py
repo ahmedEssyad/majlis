@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 
-from majlis.repo import get_job, insert_job
+from majlis.repo import get_job, insert_job, list_jobs
 from majlis.storage import new_job_id, upload_path
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
@@ -27,6 +27,15 @@ async def create_job(file: UploadFile = File(...)) -> dict[str, str]:
             f.write(chunk)
     insert_job(job_id, dest.name)
     return {"id": job_id, "filename": dest.name, "status": "queued"}
+
+
+@router.get("")
+async def index(
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+) -> dict:
+    items = list_jobs(limit=limit, offset=offset)
+    return {"items": items, "limit": limit, "offset": offset}
 
 
 @router.get("/{job_id}")
