@@ -10,6 +10,8 @@ dependencies = [
     "pydantic-settings>=2.2",
     "structlog>=24.1",
     "python-multipart>=0.0.9",
+    "redis>=5.0",
+    "arq>=0.25",
 ]
 
 [project.optional-dependencies]
