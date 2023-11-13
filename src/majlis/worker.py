@@ -2,12 +2,19 @@ from __future__ import annotations
 
 from arq.connections import RedisSettings
 
-from majlis.logging import configure_logging
+from majlis.logging import configure_logging, get_logger
+from majlis.repo import update_status
 from majlis.settings import get_settings
+
+log = get_logger(__name__)
 
 
 async def transcribe(ctx: dict, job_id: str) -> str:
-    # placeholder; real pipeline lands in later commits
+    log.info("job.start", job_id=job_id)
+    update_status(job_id, "processing")
+    # real pipeline lands in later commits
+    update_status(job_id, "done")
+    log.info("job.done", job_id=job_id)
     return job_id
 
 
