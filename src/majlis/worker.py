@@ -5,15 +5,16 @@ from arq.connections import RedisSettings
 from majlis.logging import configure_logging, get_logger
 from majlis.repo import update_status
 from majlis.settings import get_settings
+from majlis.states import JobState
 
 log = get_logger(__name__)
 
 
 async def transcribe(ctx: dict, job_id: str) -> str:
     log.info("job.start", job_id=job_id)
-    update_status(job_id, "processing")
+    update_status(job_id, JobState.PROCESSING)
     # real pipeline lands in later commits
-    update_status(job_id, "done")
+    update_status(job_id, JobState.DONE)
     log.info("job.done", job_id=job_id)
     return job_id
 
