@@ -18,3 +18,8 @@ async def get_pool() -> ArqRedis:
 async def enqueue_transcription(job_id: str) -> None:
     pool = await get_pool()
     await pool.enqueue_job("transcribe", job_id, _job_id=f"transcribe:{job_id}")
+
+
+async def cancel(job_id: str) -> bool:
+    pool = await get_pool()
+    return bool(await pool.zrem("arq:queue", f"transcribe:{job_id}"))

@@ -4,8 +4,10 @@ from pathlib import Path
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 
+from majlis.queue import cancel as cancel_queued
 from majlis.queue import enqueue_transcription
-from majlis.repo import get_job, insert_job, list_jobs
+from majlis.repo import get_job, insert_job, list_jobs, update_status
+from majlis.states import TERMINAL, JobState
 from majlis.storage import new_job_id, upload_path
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
@@ -50,3 +52,18 @@ async def read_job(job_id: str) -> dict:
     if not job:
         raise HTTPException(status_code=404, detail="job not found")
     return job
+
+
+@router.post("/{job_id}/cancel")
+async def cancel_job(job_id: str) -> dict:
+    job = get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="job not found")
+    if job["status"] in {s.value for s in TERMINAL}:
+        return {"id": job_id, "status": job["status"], "cancelled": False}
+    try:
+        await cancel_queued(job_id)
+    except Exception:
+        pass
+    update_status(job_id, JobState.CANCELLED)
+    return {"id": job_id, "status": JobState.CANCELLED.value, "cancelled": True}
