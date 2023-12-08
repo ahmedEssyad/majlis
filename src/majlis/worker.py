@@ -2,10 +2,13 @@ from __future__ import annotations
 
 from arq.connections import RedisSettings
 
+import json
+
 from majlis.logging import configure_logging, get_logger
-from majlis.repo import update_status
+from majlis.repo import get_job, update_status, update_transcript
 from majlis.settings import get_settings
 from majlis.states import JobState
+from majlis.transcribe import transcribe_file
 
 log = get_logger(__name__)
 
@@ -15,7 +18,12 @@ async def transcribe(ctx: dict, job_id: str) -> str:
     log.info("job.start", job_id=job_id, attempt=attempt)
     update_status(job_id, JobState.PROCESSING)
     try:
-        # real pipeline lands in later commits
+        job = get_job(job_id)
+        if not job:
+            raise RuntimeError(f"job {job_id} not in db")
+        audio = get_settings().upload_dir / job["filename"]
+        result = transcribe_file(audio)
+        update_transcript(job_id, json.dumps(result.to_dict()), result.language)
         update_status(job_id, JobState.DONE)
     except Exception as e:
         log.error("job.error", job_id=job_id, error=str(e), attempt=attempt)
