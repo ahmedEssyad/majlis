@@ -36,6 +36,15 @@ def update_status(job_id: str, status: str, error: str | None = None) -> None:
         )
 
 
+def get_transcript(job_id: str) -> dict | None:
+    import json
+
+    job = get_job(job_id)
+    if not job or not job.get("transcript_json"):
+        return None
+    return json.loads(job["transcript_json"])
+
+
 def update_transcript(job_id: str, transcript_json: str, language: str | None) -> None:
     with get_conn() as c:
         c.execute(
