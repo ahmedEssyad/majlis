@@ -1,7 +1,9 @@
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+WHISPER_MODELS = {"tiny", "base", "small", "medium", "large-v2", "large-v3"}
 
 
 class Settings(BaseSettings):
@@ -24,6 +26,13 @@ class Settings(BaseSettings):
     hf_token: str | None = None
 
     log_level: str = "INFO"
+
+    @field_validator("whisper_model")
+    @classmethod
+    def _check_model(cls, v: str) -> str:
+        if v not in WHISPER_MODELS:
+            raise ValueError(f"whisper_model must be one of {sorted(WHISPER_MODELS)}")
+        return v
 
     def ensure_dirs(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)
