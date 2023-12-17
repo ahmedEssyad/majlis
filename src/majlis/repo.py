@@ -28,6 +28,11 @@ def list_jobs(limit: int = 50, offset: int = 0) -> list[dict[str, Any]]:
         return [dict(r) for r in rows]
 
 
+def set_language(job_id: str, language: str) -> None:
+    with get_conn() as c:
+        c.execute("UPDATE jobs SET language = ? WHERE id = ?", (language, job_id))
+
+
 def update_status(job_id: str, status: str, error: str | None = None) -> None:
     with get_conn() as c:
         c.execute(

@@ -16,7 +16,11 @@ ALLOWED_SUFFIXES = {".wav", ".mp3", ".m4a", ".flac"}
 
 
 @router.post("")
-async def create_job(file: UploadFile = File(...)) -> dict[str, str]:
+async def create_job(
+    file: UploadFile = File(...),
+    language: str | None = Query(None, description="ISO code, omit for autodetect"),
+    num_speakers: int | None = Query(None, ge=1, le=20),
+) -> dict:
     suffix = Path(file.filename or "").suffix.lower()
     if suffix not in ALLOWED_SUFFIXES:
         raise HTTPException(
@@ -28,7 +32,11 @@ async def create_job(file: UploadFile = File(...)) -> dict[str, str]:
     with dest.open("wb") as f:
         while chunk := await file.read(1024 * 1024):
             f.write(chunk)
-    insert_job(job_id, dest.name)
+    insert_job(job_id, dest.name, num_speakers=num_speakers)
+    if language:
+        from majlis.repo import set_language
+
+        set_language(job_id, language)
     try:
         await enqueue_transcription(job_id)
     except Exception:

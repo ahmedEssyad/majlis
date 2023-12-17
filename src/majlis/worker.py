@@ -22,7 +22,7 @@ async def transcribe(ctx: dict, job_id: str) -> str:
         if not job:
             raise RuntimeError(f"job {job_id} not in db")
         audio = get_settings().upload_dir / job["filename"]
-        result = transcribe_file(audio)
+        result = transcribe_file(audio, language=job.get("language"))
         update_transcript(job_id, json.dumps(result.to_dict()), result.language)
         update_status(job_id, JobState.DONE)
     except Exception as e:
