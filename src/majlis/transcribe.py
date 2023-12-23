@@ -66,6 +66,31 @@ def _get_model():
     return _model
 
 
+def _shift(seg: Segment, offset: float) -> Segment:
+    return Segment(
+        start=seg.start + offset,
+        end=seg.end + offset,
+        text=seg.text,
+        words=[
+            Word(start=w.start + offset, end=w.end + offset, text=w.text, probability=w.probability)
+            for w in seg.words
+        ],
+    )
+
+
+def merge_results(parts: list[tuple[float, "TranscriptResult"]]) -> "TranscriptResult":
+    if not parts:
+        return TranscriptResult(language="", duration=0.0, segments=[])
+    language = parts[0][1].language
+    segments: list[Segment] = []
+    duration = 0.0
+    for offset, r in parts:
+        for s in r.segments:
+            segments.append(_shift(s, offset))
+        duration = max(duration, offset + r.duration)
+    return TranscriptResult(language=language, duration=duration, segments=segments)
+
+
 def transcribe_file(
     audio: Path,
     *,

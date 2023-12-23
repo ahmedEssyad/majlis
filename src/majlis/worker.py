@@ -8,7 +8,8 @@ from majlis.logging import configure_logging, get_logger
 from majlis.repo import get_job, update_status, update_transcript
 from majlis.settings import get_settings
 from majlis.states import JobState
-from majlis.transcribe import transcribe_file
+from majlis.audio import has_ffmpeg, split
+from majlis.transcribe import merge_results, transcribe_file
 
 log = get_logger(__name__)
 
@@ -22,7 +23,15 @@ async def transcribe(ctx: dict, job_id: str) -> str:
         if not job:
             raise RuntimeError(f"job {job_id} not in db")
         audio = get_settings().upload_dir / job["filename"]
-        result = transcribe_file(audio, language=job.get("language"))
+        if has_ffmpeg():
+            chunks = split(audio, get_settings().data_dir / "chunks" / job_id)
+            parts = [
+                (offset, transcribe_file(p, language=job.get("language")))
+                for offset, p in chunks
+            ]
+            result = merge_results(parts)
+        else:
+            result = transcribe_file(audio, language=job.get("language"))
         update_transcript(job_id, json.dumps(result.to_dict()), result.language)
         update_status(job_id, JobState.DONE)
     except Exception as e:
