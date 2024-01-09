@@ -13,6 +13,9 @@ dependencies = [
     "redis>=5.0",
     "arq>=0.25",
     "faster-whisper>=1.0",
+    "pyannote.audio>=3.1",
+    "torch>=2.1",
+    "torchaudio>=2.1",
 ]
 
 [project.optional-dependencies]
