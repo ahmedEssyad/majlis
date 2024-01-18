@@ -38,6 +38,11 @@ def _get_pipeline():
     return _pipeline
 
 
+def diarization_available() -> bool:
+    s = get_settings()
+    return s.enable_diarization and bool(s.hf_token)
+
+
 def diarize(audio: Path, *, num_speakers: int | None = None) -> list[SpeakerSegment]:
     pipe = _get_pipeline()
     kwargs = {}

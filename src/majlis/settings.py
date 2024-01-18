@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     whisper_compute_type: str = "int8"
 
     hf_token: str | None = None
+    enable_diarization: bool = True
 
     log_level: str = "INFO"
 
