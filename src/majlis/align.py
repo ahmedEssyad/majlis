@@ -74,6 +74,36 @@ def _collapse(run: list[AlignedWord]) -> AlignedSegment:
     )
 
 
+def relabel_speakers(segs: list[AlignedSegment]) -> list[AlignedSegment]:
+    """Replace raw labels (SPEAKER_00 ...) with 'Speaker 1', 'Speaker 2', ...
+    in order of first appearance."""
+    mapping: dict[str, str] = {}
+    out: list[AlignedSegment] = []
+    for s in segs:
+        if s.speaker and s.speaker not in mapping:
+            mapping[s.speaker] = f"Speaker {len(mapping) + 1}"
+        new_speaker = mapping.get(s.speaker) if s.speaker else None
+        new_words = [
+            AlignedWord(
+                start=w.start,
+                end=w.end,
+                text=w.text,
+                speaker=mapping.get(w.speaker) if w.speaker else None,
+            )
+            for w in s.words
+        ]
+        out.append(
+            AlignedSegment(
+                start=s.start,
+                end=s.end,
+                speaker=new_speaker,
+                text=s.text,
+                words=new_words,
+            )
+        )
+    return out
+
+
 def to_dict(segs: list[AlignedSegment]) -> list[dict[str, Any]]:
     return [
         {
