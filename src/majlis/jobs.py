@@ -42,7 +42,13 @@ async def create_job(
     except Exception:
         # tests / dev without redis still work; status stays queued
         pass
-    return {"id": job_id, "filename": dest.name, "status": "queued"}
+    return {
+        "id": job_id,
+        "filename": dest.name,
+        "status": "queued",
+        "language": language,
+        "num_speakers": num_speakers,
+    }
 
 
 @router.get("")
