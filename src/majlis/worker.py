@@ -8,6 +8,7 @@ from majlis.logging import configure_logging, get_logger
 from majlis.repo import get_job, update_status, update_transcript
 from majlis.settings import get_settings
 from majlis.states import JobState
+from majlis.align import align, relabel_speakers, to_dict as aligned_to_dict
 from majlis.audio import has_ffmpeg, split
 from majlis.diarize import diarization_available, diarize
 from majlis.transcribe import merge_results, transcribe_file
@@ -34,15 +35,14 @@ async def transcribe(ctx: dict, job_id: str) -> str:
         else:
             result = transcribe_file(audio, language=job.get("language"))
         payload = result.to_dict()
+        speakers = []
         if diarization_available():
             try:
                 speakers = diarize(audio, num_speakers=job.get("num_speakers"))
-                payload["speaker_segments"] = [
-                    {"start": s.start, "end": s.end, "speaker": s.speaker}
-                    for s in speakers
-                ]
             except Exception as e:
                 log.warning("diarize.failed", job_id=job_id, error=str(e))
+        aligned = relabel_speakers(align(result, speakers))
+        payload["aligned"] = aligned_to_dict(aligned)
         update_transcript(job_id, json.dumps(payload), result.language)
         update_status(job_id, JobState.DONE)
     except Exception as e:
