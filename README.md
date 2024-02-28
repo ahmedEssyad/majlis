@@ -32,3 +32,24 @@ Your mileage will vary. Switch with `MAJLIS_WHISPER_MODEL`.
 | large-v3 | ~6.0 G | ~0.6x              | best        |
 
 For a $20 VPS, `base` is the sweet spot.
+
+## Diarization
+
+Diarization uses [`pyannote/speaker-diarization-3.1`](https://huggingface.co/pyannote/speaker-diarization-3.1).
+You need to:
+
+1. Accept the model's terms on huggingface.co (one click).
+2. Create a HF access token.
+3. Pass it as `MAJLIS_HF_TOKEN`.
+
+If `MAJLIS_HF_TOKEN` is unset, transcription still works — speakers are
+just left unlabeled.
+
+You can hint the speaker count when uploading:
+
+```
+curl -F file=@call.wav 'http://localhost:8000/jobs?num_speakers=2'
+```
+
+Speakers come back as `Speaker 1`, `Speaker 2`, ... in the order they
+first speak.
