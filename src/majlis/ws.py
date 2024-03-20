@@ -28,7 +28,11 @@ async def job_ws(ws: WebSocket, job_id: str) -> None:
         return
     try:
         async for msg in subscribe(job_id):
-            await ws.send_text(json.dumps(msg))
+            try:
+                await ws.send_text(json.dumps(msg))
+            except (WebSocketDisconnect, RuntimeError):
+                # client gone — stop forwarding
+                break
             if msg.get("stage") in {"done", "failed", "cancelled"}:
                 break
     except WebSocketDisconnect:
