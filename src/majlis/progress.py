@@ -5,8 +5,16 @@ from typing import Any
 
 import redis.asyncio as redis_async
 import redis as redis_sync
+from pydantic import BaseModel
 
 from majlis.settings import get_settings
+
+
+class ProgressEvent(BaseModel):
+    job_id: str
+    stage: str  # processing | transcribing | diarizing | aligning | done | failed
+    percent: float  # 0.0 .. 1.0
+    message: str | None = None
 
 
 def _channel(job_id: str) -> str:
