@@ -3,7 +3,8 @@ from __future__ import annotations
 import asyncio
 import json
 
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import StreamingResponse
 
 from majlis.logging import get_logger
 from majlis.progress import subscribe
@@ -46,3 +47,24 @@ async def job_ws(ws: WebSocket, job_id: str) -> None:
             await ws.close()
         except Exception:
             pass
+
+
+@router.get("/jobs/{job_id}/events")
+async def job_sse(job_id: str) -> StreamingResponse:
+    job = get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="job not found")
+
+    async def gen():
+        if job["status"] in {"done", "failed", "cancelled"}:
+            yield f"data: {json.dumps({'stage': job['status'], 'percent': 1.0})}\n\n"
+            return
+        try:
+            async for msg in subscribe(job_id):
+                yield f"data: {json.dumps(msg)}\n\n"
+                if msg.get("stage") in {"done", "failed", "cancelled"}:
+                    break
+        except asyncio.CancelledError:
+            raise
+
+    return StreamingResponse(gen(), media_type="text/event-stream")
