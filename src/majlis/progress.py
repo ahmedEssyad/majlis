@@ -37,7 +37,17 @@ class ProgressEmitter:
             pass
 
     def final(self, payload: dict[str, Any]) -> None:
-        msg = {"job_id": self.job_id, "stage": "done", "percent": 1.0, "result": payload}
+        # only ship the aligned view over the wire — the raw segments
+        # are big and clients almost never need them in the stream
+        result = {"language": payload.get("language"), "aligned": payload.get("aligned", [])}
+        msg = {"job_id": self.job_id, "stage": "done", "percent": 1.0, "result": result}
+        try:
+            self._client.publish(_channel(self.job_id), json.dumps(msg))
+        except Exception:
+            pass
+
+    def fail(self, error: str) -> None:
+        msg = {"job_id": self.job_id, "stage": "failed", "percent": 1.0, "error": error}
         try:
             self._client.publish(_channel(self.job_id), json.dumps(msg))
         except Exception:
