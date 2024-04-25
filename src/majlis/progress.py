@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from enum import StrEnum
 from typing import Any
 
 import redis.asyncio as redis_async
@@ -8,6 +9,15 @@ import redis as redis_sync
 from pydantic import BaseModel
 
 from majlis.settings import get_settings
+
+
+class Stage(StrEnum):
+    PROCESSING = "processing"
+    TRANSCRIBING = "transcribing"
+    DIARIZING = "diarizing"
+    ALIGNING = "aligning"
+    DONE = "done"
+    FAILED = "failed"
 
 
 class ProgressEvent(BaseModel):
