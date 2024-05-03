@@ -57,6 +57,7 @@ async def transcribe(ctx: dict, job_id: str) -> str:
     except Exception as e:
         log.error("job.error", job_id=job_id, error=str(e), attempt=attempt)
         update_status(job_id, JobState.FAILED, error=str(e))
+        progress.fail(str(e))
         raise
     log.info("job.done", job_id=job_id)
     return job_id
