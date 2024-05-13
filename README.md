@@ -53,3 +53,21 @@ curl -F file=@call.wav 'http://localhost:8000/jobs?num_speakers=2'
 
 Speakers come back as `Speaker 1`, `Speaker 2`, ... in the order they
 first speak.
+
+## Realtime progress
+
+Two ways to watch a job in flight. Both emit JSON events with the same
+shape:
+
+```json
+{"job_id": "...", "stage": "transcribing", "percent": 0.42}
+```
+
+Stages: `processing`, `transcribing`, `diarizing`, `aligning`, `done`,
+`failed`. The `done` event also carries `result` with the aligned transcript.
+
+- WebSocket: `GET /jobs/{id}/ws`
+- SSE fallback: `GET /jobs/{id}/events` (use this behind picky proxies)
+
+Events flow through Redis pubsub, so you can have multiple subscribers
+and they all see the same stream.
