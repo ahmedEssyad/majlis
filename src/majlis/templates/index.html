@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>majlis</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen">
+  <main class="max-w-2xl mx-auto px-6 py-12">
+    <h1 class="text-3xl font-semibold tracking-tight mb-2">majlis</h1>
+    <p class="text-zinc-400 mb-8">Drop an audio file, get a speaker-labeled transcript.</p>
+
+    <form
+      hx-post="/jobs"
+      hx-encoding="multipart/form-data"
+      hx-target="#out"
+      hx-swap="innerHTML"
+      class="space-y-4 border border-zinc-800 rounded-xl p-6 bg-zinc-900"
+    >
+      <input
+        type="file"
+        name="file"
+        accept=".wav,.mp3,.m4a,.flac"
+        required
+        class="block w-full text-sm text-zinc-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700"
+      />
+      <div class="grid grid-cols-2 gap-3">
+        <input name="language" placeholder="lang (auto)" class="bg-zinc-800 rounded px-3 py-2 text-sm" />
+        <input name="num_speakers" type="number" min="1" max="20" placeholder="speakers (auto)" class="bg-zinc-800 rounded px-3 py-2 text-sm" />
+      </div>
+      <button class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-medium">
+        Upload
+      </button>
+    </form>
+
+    <div id="out" class="mt-6"></div>
+
+    <ul class="mt-10 space-y-2" hx-get="/ui/jobs" hx-trigger="load, every 5s" hx-swap="innerHTML"></ul>
+  </main>
+</body>
+</html>
