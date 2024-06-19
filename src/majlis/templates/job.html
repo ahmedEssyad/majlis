@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>job · majlis</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen">
+  <main class="max-w-3xl mx-auto px-6 py-12">
+    <a href="/" class="text-sm text-zinc-400 hover:text-zinc-200">← back</a>
+    <h1 class="text-2xl font-semibold mt-3">{{filename}}</h1>
+    <p class="text-zinc-400 text-sm">job <code>{{job_id}}</code> · status <span id="status">{{status}}</span> · lang {{language}}</p>
+
+    <div class="mt-4">
+      <div class="h-2 w-full bg-zinc-800 rounded">
+        <div id="bar" class="h-2 bg-emerald-500 rounded" style="width:0%"></div>
+      </div>
+      <div id="stage" class="text-xs text-zinc-500 mt-1"></div>
+    </div>
+
+    <div class="mt-6 flex gap-2 text-xs">
+      <a class="px-2 py-1 bg-zinc-800 rounded hover:bg-zinc-700" href="/jobs/{{job_id}}/export.txt">txt</a>
+      <a class="px-2 py-1 bg-zinc-800 rounded hover:bg-zinc-700" href="/jobs/{{job_id}}/export.srt">srt</a>
+      <a class="px-2 py-1 bg-zinc-800 rounded hover:bg-zinc-700" href="/jobs/{{job_id}}/export.vtt">vtt</a>
+    </div>
+
+    <section id="transcript" class="mt-6">
+      {{transcript}}
+    </section>
+
+    <script>
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      const ws = new WebSocket(`${proto}://${location.host}/jobs/{{job_id}}/ws`);
+      ws.onmessage = (e) => {
+        const msg = JSON.parse(e.data);
+        if (typeof msg.percent === "number") {
+          document.getElementById("bar").style.width = (msg.percent * 100) + "%";
+        }
+        if (msg.stage) {
+          document.getElementById("stage").textContent = msg.stage;
+          document.getElementById("status").textContent = msg.stage;
+        }
+        if (msg.stage === "done") {
+          setTimeout(() => location.reload(), 400);
+        }
+      };
+    </script>
+  </main>
+</body>
+</html>
