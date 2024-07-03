@@ -41,14 +41,29 @@ async def job_detail(job_id: str) -> HTMLResponse:
         raise HTTPException(status_code=404, detail="job not found")
     transcript = get_transcript(job_id) or {}
     aligned = transcript.get("aligned") or []
-    body_rows = "".join(
-        f'<div class="py-2 border-b border-zinc-800">'
-        f'<div class="text-xs text-zinc-500">'
-        f'{seg.get("speaker") or "—"} · {seg["start"]:.1f}s</div>'
-        f'<div class="text-zinc-100">{(seg.get("text") or "").strip()}</div>'
-        f"</div>"
-        for seg in aligned
-    )
+    def _fmt_ts(t: float) -> str:
+        m, s = divmod(int(t), 60)
+        return f"{m:02d}:{s:02d}"
+
+    rows = []
+    last_speaker = object()
+    for seg in aligned:
+        sp = seg.get("speaker") or "—"
+        new_block = sp != last_speaker
+        last_speaker = sp
+        rows.append(
+            f'<div class="{"mt-4" if new_block else ""}">'
+            + (
+                f'<div class="text-xs text-emerald-400 font-medium">{sp}</div>'
+                if new_block
+                else ""
+            )
+            + f'<div class="flex gap-3 text-sm">'
+            f'<span class="text-zinc-600 tabular-nums w-12">{_fmt_ts(seg["start"])}</span>'
+            f'<span class="text-zinc-100">{(seg.get("text") or "").strip()}</span>'
+            f"</div></div>"
+        )
+    body_rows = "".join(rows)
     return HTMLResponse(
         _t("job.html")
         .replace("{{job_id}}", job_id)
