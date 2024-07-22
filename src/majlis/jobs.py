@@ -3,10 +3,12 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
+from fastapi.responses import PlainTextResponse
 
+from majlis.export import to_srt, to_txt, to_vtt
 from majlis.queue import cancel as cancel_queued
 from majlis.queue import enqueue_transcription
-from majlis.repo import get_job, insert_job, list_jobs, update_status
+from majlis.repo import get_job, get_transcript, insert_job, list_jobs, update_status
 from majlis.states import TERMINAL, JobState
 from majlis.storage import new_job_id, upload_path
 
@@ -66,6 +68,18 @@ async def read_job(job_id: str) -> dict:
     if not job:
         raise HTTPException(status_code=404, detail="job not found")
     return job
+
+
+def _aligned_or_404(job_id: str) -> list:
+    t = get_transcript(job_id)
+    if not t:
+        raise HTTPException(status_code=404, detail="transcript not ready")
+    return t.get("aligned") or []
+
+
+@router.get("/{job_id}/export.srt", response_class=PlainTextResponse)
+async def export_srt(job_id: str) -> PlainTextResponse:
+    return PlainTextResponse(to_srt(_aligned_or_404(job_id)), media_type="application/x-subrip")
 
 
 @router.post("/{job_id}/cancel")
