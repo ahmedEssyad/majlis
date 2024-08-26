@@ -87,6 +87,11 @@ async def export_vtt(job_id: str) -> PlainTextResponse:
     return PlainTextResponse(to_vtt(_aligned_or_404(job_id)), media_type="text/vtt")
 
 
+@router.get("/{job_id}/export.txt", response_class=PlainTextResponse)
+async def export_txt(job_id: str) -> PlainTextResponse:
+    return PlainTextResponse(to_txt(_aligned_or_404(job_id)), media_type="text/plain")
+
+
 @router.post("/{job_id}/cancel")
 async def cancel_job(job_id: str) -> dict:
     job = get_job(job_id)
