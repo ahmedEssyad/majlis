@@ -7,14 +7,36 @@ services:
 
   api:
     build: .
+    restart: unless-stopped
     depends_on:
       - redis
     environment:
       MAJLIS_REDIS_URL: redis://redis:6379/0
+      MAJLIS_DATA_DIR: /data
+      MAJLIS_UPLOAD_DIR: /data/uploads
+      MAJLIS_DB_PATH: /data/majlis.db
+      MAJLIS_WHISPER_MODEL: ${MAJLIS_WHISPER_MODEL:-base}
+      MAJLIS_HF_TOKEN: ${MAJLIS_HF_TOKEN:-}
     ports:
       - "8000:8000"
     volumes:
-      - ./data:/app/data
+      - ./data:/data
+
+  worker:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - redis
+    command: ["arq", "majlis.worker.WorkerSettings"]
+    environment:
+      MAJLIS_REDIS_URL: redis://redis:6379/0
+      MAJLIS_DATA_DIR: /data
+      MAJLIS_UPLOAD_DIR: /data/uploads
+      MAJLIS_DB_PATH: /data/majlis.db
+      MAJLIS_WHISPER_MODEL: ${MAJLIS_WHISPER_MODEL:-base}
+      MAJLIS_HF_TOKEN: ${MAJLIS_HF_TOKEN:-}
+    volumes:
+      - ./data:/data
 
 volumes:
   redis-data:
