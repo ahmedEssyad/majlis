@@ -1,6 +1,6 @@
 [project]
 name = "majlis"
-version = "0.0.1"
+version = "0.1.0"
 description = "Self-hosted transcription with speaker diarization"
 requires-python = ">=3.11"
 dependencies = [
